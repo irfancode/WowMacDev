@@ -1,56 +1,51 @@
 # ═══════════════════════════════════════════════════════════
-#  Starship — Chroma-spesighted, single-line developer prompt
-#  Palette follows the Chroma "spectrum" terminal theme so the
-#  prompt colors match Ghostty/beautify exactly.
+#  Starship — single-line developer prompt for Apple Terminal
+#  Palette: "Chroma spectrum", tuned for the Dev:Default scheme.
+# ═══════════════════════════════════════════════════════════
+#
+#  Load order note: zsh-syntax-highlighting is sourced last by
+#  95-plugins.zsh, so it can safely re-wrap the ZLE widgets that
+#  `starship init zsh` installs.
+#
+#  Performance note: the `package` module walks the directory tree
+#  on every prompt. Its default 30 ms budget aborts on slow
+#  filesystems (iCloud, Spotlight, a build running) and prints a
+#  warning, so the budget is raised and symlink-following is off.
 # ═══════════════════════════════════════════════════════════
 
-# Single compact line: primary info left, context right, then cursor.
-format = """
-$username$hostname$directory$git_branch$git_status$status$package$cmd_duration$line_break$character"""
+format = "$directory$git_branch$git_status$character$cmd_duration"
+# Everything not named above is right-aligned before the cursor.
+right_format = "$status$package$hostname$aws$azure$gcloud$docker_context$kubernetes$terraform$python$nodejs$golang$rust$java$ruby$swift$lua$direnv$env_var"
 
-# ── Scan / performance ─────────────────────────────────────
-# The `package` module triggers a directory scan on every prompt;
-# default scan_timeout is only 30 ms, so transient filesystem load
-# (iCloud, Spotlight, builds) makes it abort and warn. Raise the
-# budget and stop following symlinks so stats can't block.
-scan_timeout = 500        # ms (default: 30)
+scan_timeout = 500
 follow_symlinks = false
 
-# ── Palette: Chroma spectrum ───────────────────────────────
-palette = "chroma_spectrum"
+# ── Palette ───────────────────────────────────────────────
+palette = "chroma"
 
-[palettes.chroma_spectrum]
-text    = "#fcfcfa"
-surface = "#2d2a2e"
-subtext = "#727072"
-overlay = "#727072"
-blue    = "#fc9867"   # accent (Monokai orange)
-red     = "#ff6188"
-green   = "#a9dc76"
-yellow  = "#ffd866"
-teal    = "#78dce8"
-mauve   = "#ab9df2"
-peach   = "#fc9867"
-maroon  = "#ff6188"
-pink    = "#ab9df2"
-sapphire= "#78dce8"
-lavender= "#ab9df2"
-flamingo= "#ffd866"
+[palettes.chroma]
+text     = "#fcfcfa"
+surface  = "#2d2a2e"
+subtext  = "#727072"
+overlay  = "#727072"
+blue     = "#fc9867"   # accent (Monokai orange)
+red      = "#ff6188"
+green    = "#a9dc76"
+yellow   = "#ffd866"
+teal     = "#78dce8"
+mauve    = "#ab9df2"
+peach    = "#fc9867"
+maroon   = "#ff6188"
+pink     = "#ab9df2"
+sapphire = "#78dce8"
+lavender = "#ab9df2"
+flamingo = "#ffd866"
+# Extra roles used by the environment modules below.
+prod     = "#ff6188"   # production: loud on purpose
+warn     = "#ffd866"
+dev      = "#78dce8"
 
-# ── Username / Hostname ────────────────────────────────────
-[username]
-show_always = false
-style_user = "text"
-style_root = "maroon"
-format = "[$user]($style) "
-
-[hostname]
-ssh_only = true
-style = "mauve"
-format = "on [$hostname]($style) "
-trim_at = ".local"
-
-# ── Directory ──────────────────────────────────────────────
+# ── Directory ─────────────────────────────────────────────
 [directory]
 style = "blue"
 truncation_length = 4
@@ -58,74 +53,116 @@ truncate_to_repo = true
 home_symbol = "~"
 read_only = " 🔒"
 read_only_style = "overlay"
-format = "[$path]($style)[$read_only]($read_only_style)"
+format = "[$path]($style)[$read_only]($read_only_style) "
 
-# ── Git ────────────────────────────────────────────────────
+# ── Git ───────────────────────────────────────────────────
 [git_branch]
-symbol = ""
+symbol = " "
 style = "mauve"
 format = "on [$symbol$branch]($style) "
 
-[git_status]
-format = '([\[$all_status$ahead_behind\]]($style) )'
-style = "maroon"
-conflicted = "⚔ "
-ahead = "⇡${count}"
-behind = "⇣${count}"
-diverged = "⇕⇡${ahead_count}⇣${behind_count}"
-untracked = "?${count}"
-stashed = "📦"
-modified = "!${count}"
-staged = "+${count}"
-renamed = "»${count}"
-deleted = "✘${count}"
+[git_state]
+format = 'on [$symbol$state]($style) '
 
-# ── Language runtimes (compact, right-aligned block) ───────
+# Starship hides this module entirely when the tree is clean and
+# there is no ahead/behind delta, so a clean repo costs zero
+# prompt width. `up_to_date` and `stashed` are emptied so a synced
+# branch does not print a meaningless marker.
+[git_status]
+style = "red"
+format = '([\[$all_status$ahead_behind\]]($style) )'
+conflicted = "⚠${count}"
+ahead      = "⇡${count}"
+behind     = "⇣${count}"
+diverged   = "⇕⇡${ahead_count}⇣${behind_count}"
+up_to_date = ""
+untracked  = "?${count}"
+stashed    = ""
+modified   = "!${count}"
+staged     = "+${count}"
+renamed    = "»${count}"
+deleted    = "✘${count}"
+
+# ── Command outcome ───────────────────────────────────────
+# Two signals, no redundancy:
+#   * the ❯ turns red on a non-zero exit (the `character` module)
+#   * this module adds the numeric code on the right, and stays
+#     completely silent on success because `success_symbol` is
+#     empty — a clean run costs zero prompt width.
+# NOTE: this module is disabled by default upstream, and the
+# per-state keys are `symbol` / `success_symbol`, not a
+# `map_symbol` table. Older examples found online will not load.
+[status]
+disabled = false
+format = '[$symbol$status]($style) '
+symbol = '✖'
+success_symbol = ''
+style = "bold red"
+
+[cmd_duration]
+min_time = 2000
+style = "subtext"
+format = "took [$duration]($style) "
+
+[package]
+disabled = true       # it forces a tree walk on every prompt
+
+# ── Runtimes ──────────────────────────────────────────────
+# Only rendered inside a project that actually uses the runtime.
 [nodejs]
 symbol = " 󰎙 "
 style = "green"
-format = "via [$symbol($version)]($style) "
+format = "via [$symbol($version )]($style)"
 
 [rust]
 symbol = " 󱘗 "
-style = "maroon"
-format = "via [$symbol($version)]($style) "
+style = "red"
+format = "via [$symbol($version )]($style)"
 
 [golang]
 symbol = " 󰟓 "
 style = "blue"
-format = "via [$symbol($version)]($style) "
+format = "via [$symbol($version )]($style)"
 
 [python]
 symbol = " 󰌠 "
 style = "yellow"
-format = "via [$symbol$virtualenv($version)]($style) "
+# virtualenv is what matters here; the base interpreter version is
+# noise when you are inside an activated environment.
+format = 'via [$symbol($virtualenv )]($style)'
 
 [java]
-symbol = " ☕ "
-style = "sapphire"
-format = "via [$symbol($version)]($style) "
-
-[ruby]
-symbol = " 󰴭 "
-style = "maroon"
-format = "via [$symbol($version)]($style) "
+symbol = " 󰃞 "
+style = "teal"
+format = "via [$symbol($version )]($style)"
 
 [swift]
 symbol = " 󰛥 "
 style = "peach"
-format = "via [$symbol($version)]($style) "
-
-[lua]
-symbol = " 󰢱 "
-style = "blue"
-format = "via [$symbol($version)]($style) "
-
-# ── Clouds / context ───────────────────────────────────────
+format = "via [$symbol($version )]($style)"
+# ── Cloud / cluster context ───────────────────────────────
+# NOTE: the `kubernetes` and `azure` modules are DISABLED BY
+# DEFAULT in Starship and silently render nothing until
+# `disabled = false` is set. That is the single easiest thing to
+# get wrong here, and it is why the previous prompt never showed a
+# cluster context.
 [kubernetes]
-symbol = " ☸ "
+disabled = false
+symbol = "☸ "
+format = '[$symbol$context \($namespace\)]($style) '
 style = "blue"
-format = 'on [$symbol$context]($style) '
+# Context-specific styling, matched as a regex. Order matters:
+# the first entry that matches wins, so production is listed
+# before the general staging pattern.
+contexts = [
+  { context_pattern = ".*(prod|prd|production|live).*", style = "bold red",   symbol = "☸ ", context_alias = "PROD" },
+  { context_pattern = ".*(stag|staging|preprod|pre-prod).*", style = "bold yellow", symbol = "☸ " },
+  { context_pattern = ".*(dev|local|kind|minikube).*", style = "teal",       symbol = "☸ " },
+]
+
+[helm]
+symbol = " 󰛥 "
+style = "teal"
 
 [terraform]
 symbol = " 󱁢 "
@@ -134,17 +171,21 @@ format = "[$symbol$workspace]($style)$select_symbol "
 
 [aws]
 symbol = " 󱓤 "
-format = 'on [$symbol$profile($region)( $type)]($style) '
+format = 'on [$symbol$profile($region )]($style) '
 style = "yellow"
+# `profile_aliases` cannot be a regex table, so production
+# detection for AWS lives in the shell: see cloud-env-report and
+# awsprod-guard in zsh/60-cloud.zsh.
 
 [azure]
+disabled = false          # also disabled by default upstream
 symbol = " 󰗥 "
 format = "on [$symbol$subscription]($style) "
 style = "blue"
 
 [gcloud]
 symbol = " 󱪇 "
-format = 'on [$symbol$account($region)]($style) '
+format = "on [$symbol$account($region )]($style) "
 style = "green"
 
 [docker_context]
@@ -152,30 +193,40 @@ symbol = " 󰡨 "
 format = "via [$symbol$context]($style) "
 style = "teal"
 
-# ── Meta ──────────────────────────────────────────────────
-[cmd_duration]
-min_time = 2000
-show_notifications = true
-notification_timeout = 5000
-style = "subtext"
-format = "took [$duration]($style) "
+[direnv]
+symbol = " 󰌠 "
+style = "blue"
+format = 'via [$symbol$version ($env_name )]($style) '
 
-[status]
-disabled = false
-format = '[($symbol$common_meaning$signal_name$maybe_int)]($style) '
+[hostname]
+# Shown in the right-hand block so an SSH session is obvious
+# without pushing the context around.
+ssh_only = true
+ssh_symbol = "⇄ "
+style = "bold yellow"
+format = "[$ssh_symbol$hostname]($style) "
+trim_at = "."
 
-[os]
-disabled = true
-
-[package]
-symbol = " "
-style = "subtext"
+# ── Environment overrides ─────────────────────────────────
+[env_var]
+# Virtualenv, activated by direnv or by hand.
+VIRTUAL_ENV = { style = "bold yellow", format = "($value )" }
+CONDA_DEFAULT_ENV = { style = "bold yellow", format = "($value )" }
+# Anything explicitly flagged as production.
+K8S_ENVIRONMENT = { style = "bold red", format = "($value )" }
+DEPLOY_ENV = { style = "bold red", format = "($value )" }
+# Terraform workspaces that are not 'default'.
+TF_WORKSPACE = { style = "bold red", format = "($value )" }
 
 # ── Cursor ────────────────────────────────────────────────
+# Green = last command succeeded, red = it failed. This is the
+# single most useful signal in the whole prompt.
 [character]
 success_symbol = "[❯](bold green)"
-error_symbol = "[❯](bold red)"
-vicmd_symbol = "[❮](bold teal)"
+error_symbol   = "[❯](bold red)"
+vicmd_symbol   = "[❮](bold teal)"
 
+# Apple Terminal has no strikethrough or dimmed support, so
+# `dimmed` is avoided in favour of explicit muted colours above.
 [line_break]
-disabled = false
+disabled = true
