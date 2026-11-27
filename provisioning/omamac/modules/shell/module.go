@@ -186,14 +186,18 @@ function pubkey() { cat "$HOME/.ssh/id_ed25519.pub"; }
 
 func promptSnippet(ctx *module.Context) string {
 	var b strings.Builder
+	brewPrefix := "/usr/local"
+	if ctx.Runner.Exists("/opt/homebrew/bin/brew") {
+		brewPrefix = "/opt/homebrew"
+	}
 	b.WriteString("# omamac prompt & shell enhancement init\n")
 	if ctx.Config.Shell.Prompt == "starship" {
 		b.WriteString("if command -v starship >/dev/null 2>&1; then\n  eval \"$(starship init zsh)\"\nfi\n")
 	}
 	b.WriteString("if command -v zoxide >/dev/null 2>&1; then\n  eval \"$(zoxide init zsh)\"\nfi\n")
 	b.WriteString("if command -v fzf >/dev/null 2>&1; then\n  source <(fzf --zsh)\nfi\n")
-	b.WriteString("if [ -f /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]; then\n  source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh\nfi\n")
-	b.WriteString("if [ -f /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]; then\n  source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh\nfi\n")
+	b.WriteString("if [ -f " + brewPrefix + "/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]; then\n  source " + brewPrefix + "/share/zsh-autosuggestions/zsh-autosuggestions.zsh\nfi\n")
+	b.WriteString("if [ -f " + brewPrefix + "/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]; then\n  source " + brewPrefix + "/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh\nfi\n")
 	b.WriteString("\n# History\nsetopt HIST_IGNORE_ALL_DUPS\nsetopt HIST_FIND_NO_DUPS\nsetopt SHARE_HISTORY\nsetopt APPEND_HISTORY\nHISTSIZE=100000\nSAVEHIST=100000\n")
 	return b.String()
 }

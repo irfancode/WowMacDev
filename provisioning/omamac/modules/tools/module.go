@@ -1,5 +1,6 @@
 // Package toolsmodule installs the cloud/ops CLI tools declared in config
-// (awscli, azure-cli, google-cloud-sdk, kubectl, helm, terraform, ansible...).
+// (awscli, kubectl, helm, terraform, ansible...). Casks such as azure-cli and
+// google-cloud-sdk belong in homebrew.casks, not here.
 package toolsmodule
 
 import (

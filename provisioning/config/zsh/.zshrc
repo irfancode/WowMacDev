@@ -51,11 +51,17 @@ zstyle ':completion:*:warnings' format "%bd%b"
 # ── Zsh plugins: robust sourcing from BOTH locations ───────
 # Plugins are installed by Homebrew (brew install) OR cloned by
 # bootstrap.sh into ~/.local/share/zsh/plugins. Try both paths.
+BREW_PREFIX="$(command -v brew >/dev/null 2>&1 && brew --prefix 2>/dev/null || true)"
+BREW_SHARE=""
+[ -n "$BREW_PREFIX" ] && BREW_SHARE="$BREW_PREFIX/share"
+
 _zsh_plugin() {
     local name="$1" file="$2"
-    local brew_base="/opt/homebrew/share"
     local git_base="$HOME/.local/share/zsh/plugins"
-    for base in "$brew_base" "$git_base"; do
+    local bases=()
+    [ -n "$BREW_SHARE" ] && bases+=("$BREW_SHARE")
+    bases+=("$git_base")
+    for base in "${bases[@]}"; do
         if [ -f "$base/$file" ]; then
             source "$base/$file"
             return 0
@@ -283,10 +289,10 @@ export BAT_THEME="Catppuccin Mocha"
 export GIT_PAGER='delta --dark'
 
 # ── Language runtimes ─────────────────────────────────────────
-[ -f /opt/homebrew/opt/nvm/nvm.sh ] && {
+if [ -n "$BREW_PREFIX" ] && [ -f "$BREW_PREFIX/opt/nvm/nvm.sh" ]; then
     export NVM_DIR="$HOME/.nvm"
-    source /opt/homebrew/opt/nvm/nvm.sh
-}
+    source "$BREW_PREFIX/opt/nvm/nvm.sh"
+fi
 export PNPM_HOME="$HOME/Library/pnpm"
 case ":$PATH:" in *":$PNPM_HOME:"*) ;; *) export PATH="$PNPM_HOME:$PATH" ;; esac
 

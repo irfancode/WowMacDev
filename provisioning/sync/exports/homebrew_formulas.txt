@@ -16,7 +16,6 @@ aws-c-s3
 aws-c-sdkutils
 aws-checksums
 awscli
-azure-cli
 bat
 bottom
 brotli
@@ -54,9 +53,6 @@ helmfile
 highway
 htop
 httpie
-icu4c@76
-icu4c@77
-icu4c@78
 jansson
 jemalloc
 jpeg-turbo
@@ -130,7 +126,6 @@ pipx
 pixman
 pkgconf
 podman
-postgresql@16
 postgresql@17
 powerlevel10k
 procs
@@ -156,7 +151,7 @@ speedtest-cli
 sqlite
 starship
 terraform
-tldr
+tldx
 tlrc
 tmux
 topgrade

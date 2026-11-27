@@ -1,3 +1,4 @@
+azure-cli
 docker-desktop
 firefox@developer-edition
 floorp

@@ -134,7 +134,7 @@ async def get_brew_packages(current_user: dict = Depends(get_current_user)):
                 {"name": "lsd", "description": "Next-gen ls command", "installed": False},
                 {"name": "fd", "description": "Simple, fast alternative to find", "installed": False},
                 {"name": "ripgrep", "description": "Line-oriented search tool", "installed": False},
-                {"name": "tldr", "description": "Simplified man pages", "installed": False},
+                {"name": "tldx", "description": "Modern tldr client for simplified man pages", "installed": False},
                 {"name": "htop", "description": "Interactive process viewer", "installed": False},
                 {"name": "topgrade", "description": "Upgrade all the things", "installed": False},
             ]
@@ -190,7 +190,7 @@ async def get_brew_packages(current_user: dict = Depends(get_current_user)):
                 {"name": "zstd", "description": "Zstandard compression algorithm", "installed": False},
                 {"name": "xz", "description": "General-purpose data compression", "installed": False},
                 {"name": "brotli", "description": "Generic-purpose lossless compression", "installed": False},
-                {"name": "icu4c@76", "description": "C/C++ libraries for Unicode", "installed": False},
+                {"name": "icu4c@79", "description": "C/C++ libraries for Unicode (pulled in by node)", "installed": False},
             ]
         }
     }

@@ -18,10 +18,17 @@ fi
 [ -d "$HOME/.cargo/bin" ] && export PATH="$HOME/.cargo/bin:$PATH"
 [ -d "$HOME/.krew/bin" ]  && export PATH="$HOME/.krew/bin:$PATH"
 
-# ── macOS MySQL client (brew keg-only) ────────────────────
-[ -d "/opt/homebrew/opt/mysql-client/bin" ] && export PATH="/opt/homebrew/opt/mysql-client/bin:$PATH"
-[ -d "/opt/homebrew/opt/sqlite/bin" ]       && export PATH="/opt/homebrew/opt/sqlite/bin:$PATH"
-[ -d "/opt/homebrew/opt/openjdk/bin" ]      && export PATH="/opt/homebrew/opt/openjdk/bin:$PATH"
+# ── Homebrew keg-only formulas ────────────────────────────
+if command -v brew >/dev/null 2>&1; then
+    _brew_prefix="$(brew --prefix 2>/dev/null || true)"
+    [ -n "$_brew_prefix" ] || _brew_prefix="/opt/homebrew"
+    for keg in mysql-client sqlite openjdk rustup; do
+        [ -d "$_brew_prefix/opt/$keg/bin" ] && export PATH="$_brew_prefix/opt/$keg/bin:$PATH"
+    done
+    # openjdk@21 is installed but intentionally not linked (openjdk 27 is
+    # the default). Opt in per-command with JAVA_HOME="$JAVA_HOME_21".
+    [ -d "$_brew_prefix/opt/openjdk@21" ] && export JAVA_HOME_21="$_brew_prefix/opt/openjdk@21"
+fi
 
 # ── Editor / pager defaults ───────────────────────────────
 export EDITOR='nvim'

@@ -23,6 +23,7 @@ homebrew:
     - zsh-autosuggestions
     - zsh-syntax-highlighting
   casks:
+    - azure-cli
     - font-jetbrains-mono-nerd-font
     - font-symbols-only-nerd-font
     - font-fira-code-nerd-font
@@ -45,7 +46,6 @@ languages: []
 
 tools:
   - awscli
-  - azure-cli
   - kubernetes-cli
   - helm
   - opentofu

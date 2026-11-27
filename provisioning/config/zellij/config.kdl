@@ -17,7 +17,7 @@ scrollback_size 10000
 
 // ── UI ────────────────────────────────────────────────────
 pane_frames false
-default_shell "/opt/homebrew/bin/zsh"
+default_shell "/bin/zsh"
 copy_on_select false
 
 // ── Shortcuts / keybindings ───────────────────────────────

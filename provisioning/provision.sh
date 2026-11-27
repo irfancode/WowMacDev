@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2059
 #
 # provision.sh — WowMacDev unified provisioning CLI.
 #
@@ -11,6 +12,8 @@
 #
 # Usage:
 #   ./provision.sh bootstrap          One-shot fresh-Mac setup (everything)
+#   ./provision.sh bootstrap --dry-run  Preview the plan without changing anything
+#   ./provision.sh check              Validate scripts + Brewfile before bootstrap
 #   ./provision.sh install            Install packages from Brewfile
 #   ./provision.sh export             Dump current brew setup → Brewfile
 #   ./provision.sh analyze            Summarize the Brewfile
@@ -52,7 +55,11 @@ ensure_brew() {
 }
 
 cmd_bootstrap() {
-    bash "$REPO_DIR/bootstrap.sh"
+    bash "$REPO_DIR/bootstrap.sh" "$@"
+}
+
+cmd_check() {
+    bash "$REPO_DIR/scripts/preflight.sh"
 }
 
 cmd_install() {
@@ -136,7 +143,8 @@ main() {
     local cmd="${1:-help}"
     shift || true
     case "$cmd" in
-        bootstrap) cmd_bootstrap ;;
+        bootstrap) cmd_bootstrap "$@" ;;
+        check) cmd_check ;;
         install) cmd_install ;;
         export) cmd_export ;;
         analyze) cmd_analyze ;;

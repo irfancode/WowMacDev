@@ -46,7 +46,8 @@ brew "nvm"
 brew "git"
 brew "gh"
 brew "lazygit"
-brew "tldr", link: false
+# tldr was removed from homebrew/core; tldx is the maintained client (pairs with tlrc).
+brew "tldx"
 brew "tlrc"
 brew "kubernetes-cli"
 brew "kubectx"
@@ -60,7 +61,8 @@ brew "ansible"
 brew "sops"
 brew "age"
 brew "awscli"
-brew "azure-cli"
+# azure-cli migrated from homebrew/core to homebrew/cask.
+cask "azure-cli"
 brew "yq"
 brew "hashicorp/tap/packer", trusted: true
 brew "hashicorp/tap/terraform", trusted: true
@@ -78,8 +80,8 @@ brew "scala"
 brew "sbt"
 brew "maven"
 brew "gradle"
-brew "icu4c@76"
-brew "icu4c@77"
+# icu4c is pulled in transitively by node (currently icu4c@79); do not pin
+# versioned icu4c formulae here — Homebrew disables the old ones on a schedule.
 brew "pipx"
 
 # ── System / Monitoring ───────────────────────────────────────────────────────
@@ -113,7 +115,8 @@ cask "gcloud-cli"
 # tap) and conflicts with the "servers run via Docker" intent, so it is dropped.
 brew "sqlite"
 brew "mysql-client"
-brew "postgresql@16"
+# Only postgresql@17 is linked locally; servers otherwise run via Docker.
+# Installing @16 as well left it unlinked and caused needless cluster setup.
 brew "postgresql@17"
 brew "redis"
 brew "kafka"
@@ -128,6 +131,9 @@ cask "thebrowsercompany-dia"
 
 # ── Terminals ─────────────────────────────────────────────────────────────────
 cask "ghostty"
+# Hyper is deprecated upstream (Homebrew disable date 2027-11-08). Keep it for
+# now for existing configs; remove this cask and config/hyper before that date,
+# standardising on Ghostty/Zed's built-in terminal.
 cask "hyper"
 
 # ── Editors (GUI) ─────────────────────────────────────────────────────────────
@@ -170,7 +176,9 @@ cargo "du-dust"
 # pnpm/yarn formulae would collide and repeatedly fail `brew link`. corepack is
 # the single source of truth for pnpm/yarn across projects.
 
-# ── VS Code Extensions (84 from mac-catalyst) ─────────────────────────────────
+# ── VS Code Extensions ────────────────────────────────────────────────────────
+# github.copilot-chat now ships built in to VS Code; listing it here makes
+# `brew bundle` try to downgrade the bundled version and fail every run.
 vscode "akamud.vscode-theme-onedark"
 vscode "alefragnani.project-manager"
 vscode "almenon.arepl"
@@ -191,7 +199,6 @@ vscode "donjayamanne.githistory"
 vscode "dracula-theme.theme-dracula"
 vscode "eamodio.gitlens"
 vscode "esbenp.prettier-vscode"
-vscode "github.copilot-chat"
 vscode "golang.go"
 vscode "google.geminicodeassist"
 vscode "googlecloudtools.cloudcode"

@@ -77,7 +77,7 @@ an OpenAI-compatible API server and CLI (see `brew info apfel`).
 WowMacDev/
 ├── provisioning/     # provision.sh unified CLI + Brewfile + sync/ + omamac engine
 │   ├── provision.sh          # bootstrap / install / export / analyze / diff / apps / omamac delegate
-│   ├── Brewfile              # 83 formulae, 29 casks, 84 VS Code extensions
+│   ├── Brewfile              # 79 formulae, 31 casks, 83 VS Code extensions
 │   ├── bootstrap.sh          # one-shot fresh-Mac bootstrap
 │   ├── catalyst-install.sh    # reinstall your dev environment on any machine
 │   ├── install/             # dev-tools.sh, macos.sh, brew.sh

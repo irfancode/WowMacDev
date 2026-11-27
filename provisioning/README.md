@@ -24,7 +24,9 @@ provisioning/
 │   ├── dev-tools.sh          # Node, Go, Neovim, fzf, etc.
 │   └── mas-list.txt          # App Store app IDs
 ├── config/                   # dotfile configs (zsh, starship, ghostty, fastfetch, btop, nvim)
-├── scripts/update-tools.sh   # daily updater + launch agent
+├── scripts/
+│   ├── preflight.sh          # validate scripts + Brewfile (./provision.sh check)
+│   └── update-tools.sh       # daily updater + launch agent
 ├── sync/                     # app-sync engine
 │   ├── export_apps.sh        # export all app/config manifests
 │   ├── install_apps.sh       # restore on a new Mac
@@ -40,6 +42,15 @@ provisioning/
 ## Quick start
 
 ```bash
+# Validate scripts and Brewfile first (shell syntax, shellcheck, disabled formulae)
+./provision.sh check
+
+# Optionally also run `brew audit --strict` on every Brewfile entry
+PREFLIGHT_AUDIT=1 ./provision.sh check
+
+# Preview the plan without changing anything
+./provision.sh bootstrap --dry-run
+
 # One-shot fresh-Mac setup (install + configs + dotfiles + updater)
 ./provision.sh bootstrap
 
